@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="en">  <head>  
+  <meta charset="UTF-8" />  
+  <meta name="viewport" content="width=device-width, initial-scale=1" />  
+  <title>Quiz Game - Nature, Cricket, GK</title>  
+  <style>  
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }  
+    body, html { height: 100%; background: #222; color: #fff; }  
+    .page {  
+      display: none;  
+      height: 100vh;  
+      width: 100vw;  
+      padding: 40px;  
+      text-align: center;  
+      position: relative;  
+      background-size: cover;  
+      background-position: center;  
+      background-repeat: no-repeat;  
+    }  
+    .active { display: block; }  
+    .overlay::before {  
+      content: "";  
+      position: absolute;  
+      top:0; left:0; right:0; bottom:0;  
+      background: rgba(0, 50, 20, 0.55);  
+      z-index: 0;  
+      pointer-events: none;  
+    }  
+    .page > * { position: relative; z-index: 1; }  
+    button {  
+      padding: 15px 30px;  
+      font-size: 18px;  
+      background: #27ae60;  
+      border: none;  
+      border-radius: 6px;  
+      cursor: pointer;  
+      margin-top: 20px;  
+      color: #fff;  
+      transition: background 0.3s;  
+      box-shadow: 0 5px 15px rgba(39, 174, 96, 0.6);  
+    }  
+    button:hover {  
+      background: #1e8449;  
+      box-shadow: 0 5px 15px rgba(30, 132, 73, 0.8);  
+    }  
+    input[type=text] {  
+      padding: 12px;  
+      font-size: 18px;  
+      width: 300px;  
+      border-radius: 6px;  
+      border: none;  
+      margin-top: 20px;  
+      box-shadow: 0 0 5px rgba(39, 174, 96, 0.7);  
+      color: #222;  
+    }  
+    h1, h2, h3 {  
+      margin-bottom: 25px;  
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.7);  
+    }  
+    ul.options {  
+      list-style: none;  
+      margin-top: 20px;  
+      max-width: 600px;  
+      margin-left: auto;  
+      margin-right: auto;  
+      padding: 0;  
+    }  
+    ul.options li {  
+      background: rgba(39, 174, 96, 0.4);  
+      padding: 15px 20px;  
+      margin-bottom: 15px;  
+      border-radius: 8px;  
+      cursor: pointer;  
+      transition: background 0.25s ease;  
+      box-shadow: 0 0 8px rgba(39, 174, 96, 0.3);  
+    }  
+    ul.options li:hover {  
+      background: rgba(39, 174, 96, 0.7);  
+      box-shadow: 0 0 15px rgba(39, 174, 96, 0.7);  
+    }  
+    ul.options li.correct {  
+      background: #2ecc71;  
+      box-shadow: 0 0 20px #2ecc71;  
+    }  
+    ul.options li.wrong {  
+      background: #e74c3c;  
+      box-shadow: 0 0 20px #e74c3c;  
+    }  
+    img.question-image {  
+      max-width: 90%;  
+      max-height: 300px;  
+      margin: 0 auto 20px;  
+      border-radius: 10px;  
+      display: block;  
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.7);  
+    }  
+    .score, #timer {  
+      font-size: 24px;  
+      margin-top: 30px;  
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.7);  
+    }  
+    #timer {  
+      font-weight: bold;  
+      color: #ffcc00;  
+    }  
+    #homePage { background-image: url('https://images.unsplash.com/photo-1503264116251-35a269479413?auto=format&fit=crop&w=1350&q=80'); }  
+    #loginPage { background-image: url('https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=1350&q=80'); }  
+    #levelPage { background-image: url('https://images.unsplash.com/photo-1529068755536-a5ade0dcb4e8?auto=format&fit=crop&w=1350&q=80'); }  
+    #quizPage { background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1350&q=80'); }  
+    #scorePage { background-image: url('https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=1350&q=80'); }  
+  </style>  
+</head>  
+<body><div id="homePage" class="page active overlay">  
+  <h1>Welcome to the Quiz Game</h1>  
+  <button onclick="goToPage('loginPage')">Start Quiz</button>  
+</div><div id="loginPage" class="page overlay">  
+  <h2>Enter your name to begin</h2>  
+  <input type="text" id="usernameInput" placeholder="Your name" />  
+  <br />  
+  <button onclick="submitUsername()">Next</button>  
+</div><div id="levelPage" class="page overlay">  
+  <h2>Hello, <span id="displayUsername"></span>! Choose a level:</h2>  
+  <button onclick="startQuiz('Easy')">Easy</button>  
+  <button onclick="startQuiz('Medium')">Medium</button>  
+  <button onclick="startQuiz('Hard')">Hard</button>  
+</div><div id="quizPage" class="page overlay">  
+  <img id="questionImage" class="question-image" src="" alt="Question Image" />  
+  <h3 id="questionText"></h3>  
+  <ul class="options" id="optionsList"></ul>  
+  <div id="timer">Time Left: <span id="timeLeft">15</span>s</div>  
+  <div class="score">Score: <span id="currentScore">0</span></div>  
+</div><div id="scorePage" class="page overlay">  
+  <h2>Quiz Complete!</h2>  
+  <p><strong><span id="finalUsername"></span></strong>, your final score is:</p>  
+  <h1 id="finalScoreDisplay"></h1>  
+  <button onclick="resetGame()">Play Again</button>  
+</div><script>  
+  const pages = ['homePage', 'loginPage', 'levelPage', 'quizPage', 'scorePage'];  
+  let username = '', level = '', score = 0, questionIndex = 0, currentQuestions = [];  
+  let timer, timeRemaining = 15;  const allQuestions = [
+// Easy Level (7 questions)
+{ level: "Easy", question: "Which planet is known as the Blue Planet?", image: "https://upload.wikimedia.org/wikipedia/commons/c/cb/The_Earth_seen_from_Apollo_17.jpg", options: ["Mars", "Venus", "Earth", "Jupiter"], answer: "Earth" },
+{ level: "Easy", question: "How many stumps are there in cricket?", image: "https://upload.wikimedia.org/wikipedia/commons/4/4e/Cricket_stumps_bails.jpg", options: ["2", "3", "4", "6"], answer: "3" },
+{ level: "Easy", question: "Which organ pumps blood in the human body?", image: "https://upload.wikimedia.org/wikipedia/commons/d/d0/Heart_anterior_exterior_view.png", options: ["Lungs", "Brain", "Liver", "Heart"], answer: "Heart" },
+{ level: "Easy", question: "What color are leaves?", image: "https://upload.wikimedia.org/wikipedia/commons/f/f9/Maple_leaf_just_after_changing_color_in_autumn.JPG", options: ["Red", "Green", "Blue", "Yellow"], answer: "Green" },
+{ level: "Easy", question: "Which animal barks?", image: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Dog_in_Poland.jpg", options: ["Cat", "Dog", "Cow", "Horse"], answer: "Dog" },
+{ level: "Easy", question: "Which gas do we breathe?", image: "https://upload.wikimedia.org/wikipedia/commons/4/41/Breathing_diagram.svg", options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"], answer: "Oxygen" },
+{ level: "Easy", question: "What do bees make?", image: "https://upload.wikimedia.org/wikipedia/commons/5/5a/Honeybee_on_flower_2.jpg", options: ["Milk", "Honey", "Water", "Bread"], answer: "Honey" },
+
+// Medium Level (6 questions)  
+{ level: "Medium", question: "Who holds the record for 100 international centuries?", image: "https://upload.wikimedia.org/wikipedia/commons/8/81/Sachin-Tendulkar01.jpg", options: ["Virat Kohli", "Sachin Tendulkar", "Ricky Ponting", "Brian Lara"], answer: "Sachin Tendulkar" },  
+{ level: "Medium", question: "Which tree is known for producing oxygen?", image: "https://upload.wikimedia.org/wikipedia/commons/1/12/Banyan_tree.jpg", options: ["Neem", "Banyan", "Cactus", "Apple"], answer: "Banyan" },  
+{ level: "Medium", question: "What is the chemical symbol for water?", image: "https://upload.wikimedia.org/wikipedia/commons/e/e9/Water_drop_001.jpg", options: ["HO", "OH2", "H2O", "O2H"], answer: "H2O" },  
+{ level: "Medium", question: "Which bird is known for its beautiful tail feathers?", image: "https://upload.wikimedia.org/wikipedia/commons/2/25/Peacock_Plumage.jpg", options: ["Sparrow", "Eagle", "Peacock", "Crow"], answer: "Peacock" },  
+{ level: "Medium", question: "Which is the largest mammal?", image: "https://upload.wikimedia.org/wikipedia/commons/3/3d/Blue_Whale_1.jpg", options: ["Elephant", "Giraffe", "Blue Whale", "Hippopotamus"], answer: "Blue Whale" },  
+{ level: "Medium", question: "What type of tree produces acorns?", image: "https://upload.wikimedia.org/wikipedia/commons/1/1d/Acorns_2007_03_10.jpg", options: ["Pine", "Oak", "Maple", "Birch"], answer: "Oak" },  
+
+// Hard Level (6 questions)  
+{ level: "Hard", question: "What is the study of plants called?", image: "https://upload.wikimedia.org/wikipedia/commons/f/f1/Leaf_structure_diagram.svg", options: ["Zoology", "Biology", "Botany", "Ecology"], answer: "Botany" },  
+{ level: "Hard", question: "Which cricketer is known as 'The Wall'?", image: "https://upload.wikimedia.org/wikipedia/commons/e/e3/Rahul_Dravid_2.jpg", options: ["MS Dhoni", "Rahul Dravid", "Kapil Dev", "Sunil Gavaskar"], answer: "Rahul Dravid" },  
+{ level: "Hard", question: "What gas do humans need to breathe?", image: "https://upload.wikimedia.org/wikipedia/commons/4/41/Breathing_diagram.svg", options: ["Carbon Dioxide", "Oxygen", "Hydrogen", "Nitrogen"], answer: "Oxygen" },  
+{ level: "Hard", question: "What is the powerhouse of the cell?", image: "https://upload.wikimedia.org/wikipedia/commons/9/99/Mitochondrion_diagram_en.svg", options: ["Nucleus", "Ribosome", "Mitochondria", "Chloroplast"], answer: "Mitochondria" },  
+{ level: "Hard", question: "Which element has the chemical symbol 'Fe'?", image: "https://upload.wikimedia.org/wikipedia/commons/e/e0/Iron_Sample.jpg", options: ["Fluorine", "Iron", "Fermium", "Francium"], answer: "Iron" },  
+{ level: "Hard", question: "Which planet is the hottest in our solar system?", image: "https://upload.wikimedia.org/wikipedia/commons/1/15/Venus-real_color.jpg", options: ["Mercury", "Venus", "Mars", "Jupiter"], answer: "Venus" }
+
+];
+
+function goToPage(pageId) {
+pages.forEach(id => document.getElementById(id).classList.toggle('active', id === pageId));
+}
+
+function submitUsername() {
+const input = document.getElementById('usernameInput');
+if (input.value.trim() === '') {
+alert('Please enter your name.');
+return;
+}
+username = input.value.trim();
+document.getElementById('displayUsername').textContent = username;
+goToPage('levelPage');
+}
+
+function startQuiz(selectedLevel) {
+level = selectedLevel;
+score = 0;
+questionIndex = 0;
+currentQuestions = allQuestions.filter(q => q.level === level);
+document.getElementById('currentScore').textContent = score;
+goToPage('quizPage');
+loadQuestion();
+}
+
+function loadQuestion() {
+clearInterval(timer);
+if (questionIndex >= currentQuestions.length) return showScore();
+
+const q = currentQuestions[questionIndex];  
+document.getElementById('questionImage').src = q.image;  
+document.getElementById('questionImage').alt = "Question Image";  
+document.getElementById('questionText').textContent = q.question;  
+
+const optionsList = document.getElementById('optionsList');  
+optionsList.innerHTML = '';  
+q.options.forEach(opt => {  
+  const li = document.createElement('li');  
+  li.textContent = opt;  
+  li.onclick = () => selectAnswer(opt, li);  
+  optionsList.appendChild(li);  
+});  
+
+timeRemaining = 15;  
+document.getElementById('timeLeft').textContent = timeRemaining;  
+timer = setInterval(() => {  
+  timeRemaining--;  
+  document.getElementById('timeLeft').textContent = timeRemaining;  
+  if (timeRemaining === 0) {  
+    clearInterval(timer);  
+    autoWrongAnswer();  
+  }  
+}, 1000);
+
+}
+
+function autoWrongAnswer() {
+const correct = currentQuestions[questionIndex].answer;
+const options = document.querySelectorAll('#optionsList li');
+options.forEach(opt => {
+opt.onclick = null;
+if (opt.textContent === correct) {
+opt.classList.add('correct');
+}
+});
+setTimeout(() => {
+questionIndex++;
+loadQuestion();
+}, 1500);
+}
+
+function selectAnswer(selected, liElement) {
+clearInterval(timer);
+const correctAnswer = currentQuestions[questionIndex].answer;
+const allOptions = document.querySelectorAll('#optionsList li');
+allOptions.forEach(opt => opt.onclick = null);
+if (selected === correctAnswer) {
+score += 10;
+liElement.classList.add('correct');
+} else {
+liElement.classList.add('wrong');
+allOptions.forEach(opt => {
+if (opt.textContent === correctAnswer) opt.classList.add('correct');
+});
+}
+document.getElementById('currentScore').textContent = score;
+setTimeout(() => {
+questionIndex++;
+loadQuestion();
+}, 1500);
+}
+
+function showScore() {
+document.getElementById('finalUsername').textContent = username;
+document.getElementById('finalScoreDisplay').textContent = score;
+goToPage('scorePage');
+}
+
+function resetGame() {
+username = '';
+level = '';
+score = 0;
+questionIndex = 0;
+currentQuestions = [];
+document.getElementById('usernameInput').value = '';
+goToPage('homePage');
+}
+</script></body>
+
+</html>  
